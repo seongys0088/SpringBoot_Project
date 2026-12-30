@@ -48,35 +48,6 @@ Spring Boot로 만든 **온라인 도서 쇼핑몰** 연습 프로젝트입니�
 - 공통 예외 처리 및 에러 페이지
 - 요청 모니터링·감사(Auditing) 인터셉터, 로깅(Log4j2)
 
-## 실행 방법
-
-### 1. 준비물
-- JDK 24
-- MySQL 8.x
-
-### 2. 데이터베이스 생성
-```sql
-CREATE DATABASE bookmarketDB;
-```
-도서 테이블은 JdbcTemplate을 사용하므로 직접 만들어야 합니다.
-`src/main/resources/static/sql/book.sql`을 실행해 테이블과 샘플 도서를 넣어 주세요.
-나머지 테이블(회원, 주문, 게시판 등)은 JPA가 실행 시 자동으로 생성합니다 (`ddl-auto=update`).
-
-### 3. 설정 확인
-`src/main/resources/application.properties`에서 본인 환경에 맞게 수정합니다.
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/bookmarketDB
-spring.datasource.username=root
-spring.datasource.password=1234
-```
-업로드 이미지는 `C:/upload/` 폴더에 저장되므로 폴더를 미리 만들어 두세요.
-
-### 4. 실행
-```bash
-./gradlew bootRun      # Windows: gradlew.bat bootRun
-```
-브라우저에서 **http://localhost:8080/BookMarket** 으로 접속합니다.
-
 ### 관리자 계정
 처음 실행할 때 관리자 계정이 자동으로 생성됩니다.
 
