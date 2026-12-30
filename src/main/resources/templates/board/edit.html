@@ -1,0 +1,49 @@
+<html>
+  <head>
+    <th:block th:replace="~{/module/head :: common}"></th:block>
+    <title>[[#{board.view.title}]]</title>
+  </head>
+  <body>
+  <div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{board.view.title})}"></div>
+
+	<div class="form-card">
+		<div class="alert alert-danger py-2 small" th:if="${errorMessage != null}" role="alert">
+			[[${#messages.msgOrNull(errorMessage)} ?: ${errorMessage}]]
+		</div>
+
+		<form th:object="${boardFormDto}" name="board" th:action="@{/board/update}" method="post">
+			<input type="hidden" th:field="*{id}">
+			<input type="hidden" th:field="*{writerid}">
+
+			<div class="mb-3">
+				<label for="title" class="form-label">[[#{board.titleLabel}]]</label>
+				<input type="text" class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="100">
+				<div class="invalid-feedback d-block" th:errors="*{title}"></div>
+			</div>
+			<!-- 작성자: 기존 값을 유지하므로 표시만 함(폼으로 보내지 않음) -->
+			<div class="mb-3">
+				<label class="form-label">[[#{board.writer}]]</label>
+				<input type="text" class="form-control bg-body-tertiary" th:value="*{writer}" readonly tabindex="-1">
+			</div>
+			<div class="mb-1">
+				<label for="content" class="form-label">[[#{board.content}]]</label>
+				<textarea rows="10" class="form-control" th:field="*{content}" th:errorclass="is-invalid"></textarea>
+				<div class="invalid-feedback d-block" th:errors="*{content}"></div>
+			</div>
+
+			<div class="form-actions">
+				<button th:if="${buttonOk==true}" type="submit" th:formaction="@{'/board/delete/' + *{id}}" formnovalidate
+				        class="btn btn-outline-danger form-actions-start" th:data-confirm="#{board.delete.confirm}"
+				        onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+				<a th:href="@{'/board/view/' + *{id}}" class="btn btn-outline-secondary">[[#{common.cancel}]]</a>
+				<button th:if="${buttonOk==true}" type="submit" class="btn btn-primary px-4">[[#{common.edit}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+  </div>
+  </body>
+</html>

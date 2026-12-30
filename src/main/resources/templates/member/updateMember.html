@@ -1,0 +1,87 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{member.update.title}]]</title>
+</head>
+<script type="text/javascript">
+	// 비밀번호와 비밀번호 확인이 다르면 제출하지 않음(form 의 onsubmit 에서 호출)
+	// 탈퇴 버튼(formnovalidate)으로 제출할 때는 비밀번호를 검사하지 않음
+	function checkPasswd(event) {
+		if (event && event.submitter && event.submitter.hasAttribute('formnovalidate')) return true;
+		if (document.member.password.value != document.member.passwordConfirm.value) {
+			alert(MSG.passwordCheck);
+			return false;
+		}
+		return true;
+	}
+</script>
+
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{member.update.title})}"></div>
+
+	<div class="form-card">
+		<h2 class="form-card-title">[[#{member.update.legend}]]</h2>
+		<p class="form-card-subtitle">[[#{member.form.subtitle}]]</p>
+
+		<div class="alert alert-danger py-2 small" th:if="${errorMessage != null}" role="alert">
+			[[${#messages.msgOrNull(errorMessage)} ?: ${errorMessage}]]
+		</div>
+
+		<form th:object="${memberFormDto}" name="member" th:action="@{/members/update}" method="post" onsubmit="return checkPasswd(event)">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label for="memberId" class="form-label">[[#{member.id}]]</label>
+					<input type="text" class="form-control bg-body-tertiary" th:field="*{memberId}" readonly>
+				</div>
+				<div class="col-md-6">
+					<label for="name" class="form-label">[[#{member.name}]]</label>
+					<input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" maxlength="20" autocomplete="name">
+					<div class="invalid-feedback d-block" th:errors="*{name}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="password" class="form-label">[[#{member.password}]]</label>
+					<!-- 비밀번호는 다시 보여주지 않음(th:field 미사용) -->
+					<input type="password" id="password" name="password" class="form-control" maxlength="16" autocomplete="new-password"
+					       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+					<div class="invalid-feedback d-block" th:errors="*{password}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="passwordConfirm" class="form-label">[[#{member.passwordConfirm}]]</label>
+					<input type="password" id="passwordConfirm" name="passwordConfirm" class="form-control" maxlength="16" autocomplete="new-password"
+					       th:classappend="${#fields.hasErrors('passwordConfirm')} ? 'is-invalid'">
+					<div class="invalid-feedback d-block" th:errors="*{passwordConfirm}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="email" class="form-label">[[#{member.email}]]</label>
+					<input type="text" class="form-control" th:field="*{email}" th:errorclass="is-invalid" inputmode="email" autocomplete="email" th:placeholder="#{member.email.placeholder}">
+					<div class="invalid-feedback d-block" th:errors="*{email}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="phone" class="form-label">[[#{label.phone}]]</label>
+					<input type="text" class="form-control" th:field="*{phone}" th:errorclass="is-invalid" inputmode="numeric" autocomplete="tel" th:placeholder="#{member.phone.placeholder}">
+					<div class="invalid-feedback d-block" th:errors="*{phone}"></div>
+				</div>
+				<div class="col-12">
+					<label for="address" class="form-label">[[#{label.address}]]</label>
+					<input type="text" class="form-control" th:field="*{address}" th:errorclass="is-invalid" maxlength="100" autocomplete="street-address">
+					<div class="invalid-feedback d-block" th:errors="*{address}"></div>
+				</div>
+			</div>
+
+			<div class="form-actions">
+				<!-- 회원 탈퇴(관리자 계정은 탈퇴 불가) -->
+				<button sec:authorize="!hasRole('ROLE_ADMIN')" type="submit" th:formaction="@{'/members/delete/' + *{memberId}}" formnovalidate
+				        class="btn btn-outline-danger form-actions-start" th:data-confirm="#{member.delete.confirm}"
+				        onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+				<input type="reset" class="btn btn-outline-secondary" th:value="#{common.cancel}">
+				<button type="submit" class="btn btn-primary px-4">[[#{common.edit}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

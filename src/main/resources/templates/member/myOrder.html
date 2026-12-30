@@ -1,0 +1,46 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{mypage.orderDetail}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{mypage.orderDetail})}"></div>
+
+	<div class="form-card form-card-wide">
+		<!-- 취소 완료 등 안내 -->
+		<div class="alert alert-success py-2 small" th:if="${message != null}" role="alert" th:text="#{${message}}"></div>
+
+		<h2 class="form-card-title d-flex align-items-center gap-2">
+			[[#{order.finished.number}]]
+			<span class="badge rounded-pill text-bg-light border fs-6" th:text="${order.orderId}"></span>
+			<span th:replace="~{/module/orderParts :: statusBadge(${order.status})}"></span>
+		</h2>
+		<p class="form-card-subtitle">
+			<th:block th:if="${order.orderDate != null}">[[#{mypage.orderDate}]] [[${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}]] · </th:block>
+			[[#{label.shipDate}]] [[${order.shipping.date}]]
+		</p>
+
+		<div class="row g-3 mb-4">
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: shippingCard}"></div></div>
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: billingCard}"></div></div>
+		</div>
+		<div th:replace="~{/module/orderParts :: itemsTable}"></div>
+
+		<div class="form-actions">
+			<!-- 접수 상태일 때만 회원이 직접 취소(재고가 되돌아감) -->
+			<form th:if="${order.cancelable}" th:action="@{'/mypage/orders/' + ${order.orderId} + '/cancel'}" method="post" class="form-actions-start m-0">
+				<button type="submit" class="btn btn-outline-danger" th:data-confirm="#{order.cancel.confirm}"
+				        onclick="return confirm(this.dataset.confirm)">[[#{order.cancel}]]</button>
+			</form>
+			<span th:unless="${order.cancelable}" class="small text-body-secondary form-actions-start"
+			      th:text="${order.status.name() == 'CANCELLED'} ? #{order.cancel.done} : #{order.cancel.notAllowed}"></span>
+			<a th:href="@{/mypage}" class="btn btn-primary px-4">[[#{mypage.title}]]</a>
+		</div>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

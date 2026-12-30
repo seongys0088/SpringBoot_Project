@@ -1,0 +1,39 @@
+<html>
+  <head>
+    <th:block th:replace="~{/module/head :: common}"></th:block>
+    <title>[[#{board.write.title}]]</title>
+  </head>
+  <body>
+  <div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{board.write.title})}"></div>
+
+	<div class="form-card">
+		<form th:object="${boardFormDto}" th:action="@{/board/write}" method="post">
+			<div class="mb-3">
+				<label for="title" class="form-label">[[#{board.titleLabel}]]</label>
+				<input type="text" class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="100">
+				<div class="invalid-feedback d-block" th:errors="*{title}"></div>
+			</div>
+			<!-- 작성자: 서버에서 로그인한 회원 이름으로 정하므로 표시만 함(폼으로 보내지 않음) -->
+			<div class="mb-3">
+				<label class="form-label">[[#{board.writer}]]</label>
+				<input type="text" class="form-control bg-body-tertiary" th:value="*{writer}" readonly tabindex="-1">
+			</div>
+			<div class="mb-1">
+				<label for="content" class="form-label">[[#{board.content}]]</label>
+				<textarea rows="10" class="form-control" th:field="*{content}" th:errorclass="is-invalid"></textarea>
+				<div class="invalid-feedback d-block" th:errors="*{content}"></div>
+			</div>
+
+			<div class="form-actions">
+				<a th:href="@{/board/list}" class="btn btn-outline-secondary">[[#{common.cancel}]]</a>
+				<button type="submit" class="btn btn-primary px-4">[[#{board.write}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+  </div>
+  </body>
+</html>

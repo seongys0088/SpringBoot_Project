@@ -1,0 +1,10 @@
+<!--/*
+  주문 진행 단계 표시(1 고객 정보 → 2 배송 정보 → 3 주문 확인)
+  사용법: <div th:replace="~{/module/orderSteps :: orderSteps(2)}"></div>  (현재 단계 번호)
+  스타일은 static/css/custom.css 의 "주문 진행 단계"
+*/-->
+<ol th:fragment="orderSteps(step)" class="order-steps">
+	<li th:classappend="${step == 1} ? 'current' : (${step > 1} ? 'done')"><span class="order-step-no">1</span>[[#{order.customer.title}]]</li>
+	<li th:classappend="${step == 2} ? 'current' : (${step > 2} ? 'done')"><span class="order-step-no">2</span>[[#{order.shipping.title}]]</li>
+	<li th:classappend="${step == 3} ? 'current'"><span class="order-step-no">3</span>[[#{order.info.title}]]</li>
+</ol>

@@ -1,0 +1,43 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{menu.login}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{menu.login})}"></div>
+
+	<!--/* 로그인 카드: 폼 스타일은 custom.css 의 "입력 폼 카드" */-->
+	<div class="form-card form-card-narrow">
+		<h2 class="form-card-title">[[#{login.heading}]]</h2>
+		<p class="form-card-subtitle">[[#{login.subtitle}]]</p>
+
+		<!-- 로그인 실패 / 잠긴 아이디 -->
+		<div class="alert alert-danger py-2 small" th:if="${error}" role="alert">
+			<span th:if="${locked}">[[#{login.locked}]]</span>
+			<span th:unless="${locked}">[[#{login.error}]]</span>
+		</div>
+
+		<form th:action="@{/login}" method="post">
+			<div class="mb-3">
+				<label for="username" class="form-label">[[#{member.id}]]</label>
+				<input type="text" id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+			</div>
+			<div class="mb-4">
+				<label for="password" class="form-label">[[#{member.password}]]</label>
+				<input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+			</div>
+			<button class="btn btn-primary w-100 py-2" type="submit">[[#{menu.login}]]</button>
+		</form>
+
+		<p class="text-center small text-body-secondary mt-4 mb-0">
+			[[#{login.noAccount}]]
+			<a th:href="@{/members/add}" class="fw-semibold text-decoration-none">[[#{menu.join}]]</a>
+		</p>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

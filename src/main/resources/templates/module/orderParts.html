@@ -1,0 +1,76 @@
+<!--/*
+  주문 화면 공통 조각(주문 확인 · 주문 상세 · 주문 수정에서 사용)
+  화면의 모델에 order(주문)와 bookList(주문한 도서 목록)가 있어야 함
+  사용법: <div th:replace="~{/module/orderParts :: shippingCard}"></div>
+          <div th:replace="~{/module/orderParts :: billingCard}"></div>
+          <div th:replace="~{/module/orderParts :: itemsTable}"></div>
+          <span th:replace="~{/module/orderParts :: statusBadge(${order.status})}"></span>
+  스타일은 static/css/custom.css 의 "주문 화면"
+*/-->
+
+<!-- 배송 정보 카드 -->
+<div th:fragment="shippingCard" class="order-info-card h-100">
+	<h3 class="order-info-title">[[#{label.shipAddress}]]</h3>
+	<dl class="order-info-list">
+		<dt>[[#{label.name}]]</dt>     <dd th:text="${order.shipping.name}"></dd>
+		<dt>[[#{label.shipDate}]]</dt> <dd th:text="${order.shipping.date}"></dd>
+		<dt>[[#{label.zipcode}]]</dt>  <dd th:text="${order.shipping.address.zipcode}"></dd>
+		<dt>[[#{label.address}]]</dt>
+		<dd>[[${order.shipping.address.addressname}]] [[${order.shipping.address.detailname}]]
+			<span class="text-body-secondary">([[${order.shipping.address.country}]])</span></dd>
+	</dl>
+</div>
+
+<!-- 주문 고객(청구지) 카드 -->
+<div th:fragment="billingCard" class="order-info-card h-100">
+	<h3 class="order-info-title">[[#{label.billAddress}]]</h3>
+	<dl class="order-info-list">
+		<dt>[[#{label.customerId}]]</dt> <dd th:text="${order.customer.customerId}"></dd>
+		<dt>[[#{label.name}]]</dt>       <dd th:text="${order.customer.name}"></dd>
+		<dt>[[#{label.phone}]]</dt>      <dd th:text="${order.customer.phone}"></dd>
+		<dt>[[#{label.zipcode}]]</dt>    <dd th:text="${order.customer.address.zipcode}"></dd>
+		<dt>[[#{label.address}]]</dt>
+		<dd>[[${order.customer.address.addressname}]] [[${order.customer.address.detailname}]]
+			<span class="text-body-secondary">([[${order.customer.address.country}]])</span></dd>
+	</dl>
+</div>
+
+<!-- 주문 도서 표 + 총액 -->
+<div th:fragment="itemsTable" class="order-items">
+	<table class="table align-middle mb-0">
+		<thead>
+			<tr>
+				<th>[[#{label.book}]]</th>
+				<th class="text-end">[[#{label.price}]]</th>
+				<th class="text-center">[[#{label.quantity}]]</th>
+				<th class="text-end">[[#{label.subtotal}]]</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="item:${order.orderItems}">
+				<td>
+					<th:block th:each="book:${bookList}" th:if="${#strings.equals(book.bookId, item.value.bookId)}">
+						<span class="fw-semibold" th:text="${book.name}"></span>
+						<span class="small text-body-secondary ms-1" th:text="${book.bookId}"></span>
+					</th:block>
+				</td>
+				<td class="text-end text-nowrap">
+					<th:block th:each="book:${bookList}" th:if="${#strings.equals(book.bookId, item.value.bookId) and book.unitPrice != null}"
+					          th:text="${#numbers.formatInteger(book.unitPrice, 1, 'COMMA')} + #{common.won}"></th:block>
+				</td>
+				<td class="text-center" th:text="${item.value.quantity}"></td>
+				<td class="text-end text-nowrap fw-semibold" th:text="${#numbers.formatInteger(item.value.totalPrice, 1, 'COMMA')} + #{common.won}"></td>
+			</tr>
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="3" class="text-end fw-semibold">[[#{label.total}]]</td>
+				<td class="text-end text-nowrap order-total" th:text="${#numbers.formatInteger(order.grandTotal, 1, 'COMMA')} + #{common.won}"></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<!-- 주문 상태 배지(접수 · 배송 중 · 배송 완료 · 취소) -->
+<span th:fragment="statusBadge(status)" class="badge rounded-pill order-status"
+      th:classappend="'is-' + ${#strings.toLowerCase(status.name())}" th:text="#{${status.messageKey}}"></span>

@@ -1,0 +1,13 @@
+<!--/*
+  모든 페이지 공통 <head> 내용(글자 인코딩, 모바일 화면 설정, CSS)
+  사용법: <head> 안 맨 위에
+      <th:block th:replace="~{/module/head :: common}"></th:block>
+  를 넣고, 그 아래에 페이지별 <title> 과 <script> 를 둔다.
+  custom.css 는 bootstrap.min.css 다음에 불러와야 Bootstrap 스타일을 덮어쓸 수 있다.
+*/-->
+<th:block th:fragment="common">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+	<link th:href="@{/css/custom.css}" rel="stylesheet">
+</th:block>

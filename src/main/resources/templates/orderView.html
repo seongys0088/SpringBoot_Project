@@ -1,0 +1,53 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.info.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.info.title})}"></div>
+
+	<div class="form-card form-card-wide">
+		<h2 class="form-card-title d-flex align-items-center gap-2">
+			[[#{order.finished.number}]]
+			<span class="badge rounded-pill text-bg-light border fs-6" th:text="${order.orderId}"></span>
+		</h2>
+		<p class="form-card-subtitle">
+			[[${order.customer.name}]] · [[${order.customer.customerId}]]
+			<th:block th:if="${order.orderDate != null}"> · [[${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}]]</th:block>
+		</p>
+
+		<!-- 주문 상태: 현재 상태 + 변경(취소로 바꾸면 재고가 되돌아감, 취소된 주문은 변경 불가) -->
+		<div class="order-status-bar">
+			<span class="fw-semibold small">[[#{order.status}]]</span>
+			<span th:replace="~{/module/orderParts :: statusBadge(${order.status})}"></span>
+			<form th:unless="${order.status.name() == 'CANCELLED'}" th:action="@{'/order/status/' + ${order.orderId}}" method="post"
+			      class="d-flex gap-2 ms-auto" th:data-confirm="#{order.status.cancelConfirm}"
+			      onsubmit="return this.status.value !== 'CANCELLED' || confirm(this.dataset.confirm)">
+				<select name="status" class="form-select form-select-sm" th:aria-label="#{order.status}">
+					<option th:each="st : ${T(com.springboot.domain.OrderStatus).values()}" th:value="${st.name()}"
+					        th:selected="${st == order.status}" th:text="#{${st.messageKey}}"></option>
+				</select>
+				<button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">[[#{order.status.change}]]</button>
+			</form>
+			<span th:if="${order.status.name() == 'CANCELLED'}" class="small text-body-secondary ms-auto">[[#{order.status.cancelledNote}]]</span>
+		</div>
+
+		<div class="row g-3 mb-4">
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: shippingCard}"></div></div>
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: billingCard}"></div></div>
+		</div>
+		<div th:replace="~{/module/orderParts :: itemsTable}"></div>
+
+		<form th:action="@{'/order/delete/' + ${order.orderId}}" method="post" class="form-actions">
+			<button type="submit" class="btn btn-outline-danger form-actions-start" th:data-confirm="#{order.delete.confirm}" onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+			<a th:href="@{/order/list}" class="btn btn-outline-secondary">[[#{menu.orders}]]</a>
+			<a th:href="@{'/order/edit/' + ${order.orderId}}" class="btn btn-primary px-4">[[#{common.edit}]]</a>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

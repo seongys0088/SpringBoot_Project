@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO" monitorInterval="30">
+    <!--변수 설정-->
+    <Properties>       
+  		<Property name="LOG_FORMAT">%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1}:%L - %m%n</Property>
+  		 <Property name="BASE_DIR">C:/log</Property> <!--로그 파일 경로-->
+
+    </Properties>    
+    <Appenders>
+        <!-- 콘솔 로그-->
+        <Console name="Console-Appneder" target="SYSTEM_OUT" follow="true">
+            <PatternLayout pattern="${LOG_FORMAT}"/>
+        </Console>
+        
+         <RollingFile name="File-Appneder" fileName="${BASE_DIR}/monitor.log" filePattern="${BASE_DIR}/monitor-%d{yyyy-MM-dd}-%i.log.zip">
+            <PatternLayout pattern="${LOG_FORMAT}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="10KB"/>                  <!-- 10KB 초과 시 순번(%i)을 붙여 보관 -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/> <!-- 일별 로그 파일 생성-->
+            </Policies>
+            <!-- 보관 파일 이름에 로그 종류와 순번을 넣어 서로 덮어쓰지 않게 함(하루 최대 100개) -->
+            <DefaultRolloverStrategy max="100">
+                <Delete basePath="${BASE_DIR}" maxDepth="1">
+                    <IfFileName glob="monitor-*.log.zip"/>   <!-- 삭제 대상: 이 로그의 보관 파일(사용 중인 .log 파일은 제외) -->
+                    <IfLastModified age="3d"/>   <!-- 3일이 경과한 보관 파일은 자동 삭제 -->
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+         
+         
+          <RollingFile name="Audit-Appneder" fileName="${BASE_DIR}/audit.log" filePattern="${BASE_DIR}/audit-%d{yyyy-MM-dd}-%i.log.zip">
+            <PatternLayout pattern="${LOG_FORMAT}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="10KB"/>                  <!-- 10KB 초과 시 순번(%i)을 붙여 보관 -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/> <!-- 일별 로그 파일 생성-->
+            </Policies>
+            <!-- 보관 파일 이름에 로그 종류와 순번을 넣어 서로 덮어쓰지 않게 함(하루 최대 100개) -->
+            <DefaultRolloverStrategy max="100">
+                <Delete basePath="${BASE_DIR}" maxDepth="1">
+                    <IfFileName glob="audit-*.log.zip"/>   <!-- 삭제 대상: 이 로그의 보관 파일(사용 중인 .log 파일은 제외) -->
+                    <IfLastModified age="3d"/>   <!-- 3일이 경과한 보관 파일은 자동 삭제 -->
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        
+               
+   </Appenders>  
+   <Loggers>
+        <Root level="INFO">
+            <AppenderRef ref="Console-Appneder"/>    
+             
+        </Root>
+        <Logger name="com.springboot.interceptor.MonitoringInterceptor" level="INFO"  additivity="true">
+        	<AppenderRef ref="File-Appneder"/>  
+      </Logger>
+        <Logger name="com.springboot.interceptor.AuditingInterceptor" level="INFO"  additivity="true">
+        	<AppenderRef ref="Audit-Appneder"/>  
+      </Logger>
+    
+  
+       
+    </Loggers>            
+</Configuration>  

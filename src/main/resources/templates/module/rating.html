@@ -1,0 +1,15 @@
+<!--/*
+  별점 표시 조각
+  사용법: <span th:replace="~{/module/rating :: stars(${4})}"></span>          → ★★★★☆
+          <span th:replace="~{/module/rating :: summary(${ratings?.get(book.bookId)})}"></span>  → ★ 4.5 (3), 리뷰가 없으면 아무것도 표시 안 함
+  스타일은 static/css/custom.css 의 "리뷰·별점"
+*/-->
+
+<!-- 별 5개 중 n개 채움 -->
+<span th:fragment="stars(n)" class="stars" th:aria-label="${n} + ' / 5'"
+      ><th:block th:each="i : ${#numbers.sequence(1, 5)}"><span th:class="${i <= n} ? 'star is-on' : 'star'">★</span></th:block></span>
+
+<!-- 평균 별점 요약(목록 카드·메인 카드용) -->
+<span th:fragment="summary(r)" th:if="${r != null}" class="rating-summary"
+      ><span class="star is-on" aria-hidden="true">★</span> <strong th:text="${#numbers.formatDecimal(r.average, 1, 1)}"></strong>
+	<span class="text-body-secondary" th:text="'(' + ${r.count} + ')'"></span></span>

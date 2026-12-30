@@ -1,0 +1,144 @@
+<!--/*
+  공통 헤더(Bootstrap navbar)
+  - 넓은 화면: 한 줄 메뉴 / 좁은 화면(lg 미만): ☰ 버튼으로 접힘(bootstrap.bundle.min.js 필요)
+  - 현재 페이지 메뉴 강조: 각 메뉴의 data-match(주소 앞부분)와 현재 주소를 비교해 아래 스크립트에서 .active 추가
+  - 스타일은 static/css/custom.css 의 "헤더" 부분
+*/-->
+<header class="site-header mb-4">
+	<nav class="navbar navbar-expand-lg border-bottom">
+		<div class="container-fluid px-0">
+
+			<!-- 로고: 환영 페이지(/)로 이동 -->
+			<a th:href="@{/}" class="navbar-brand d-flex align-items-center">
+				<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-book-half me-2" viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M8.5 2.687c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/>
+				</svg>
+				<span>BookMarket</span>
+			</a>
+
+			<!-- 좁은 화면에서 메뉴 열기/닫기 버튼 -->
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+			        aria-controls="mainNav" aria-expanded="false" th:aria-label="#{menu.toggle}">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="mainNav">
+
+				<!-- 왼쪽: 주요 메뉴 -->
+				<ul class="navbar-nav me-auto">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+						   data-match="books">[[#{menu.books}]]</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" th:href="@{/books}">[[#{menu.books.all}]]</a></li>
+							<li><hr class="dropdown-divider"></li>
+							<li><a class="dropdown-item" th:href="@{/books/IT전문서}">[[#{menu.category.it}]]</a></li>
+							<li><a class="dropdown-item" th:href="@{/books/IT교육교재}">[[#{menu.category.edu}]]</a></li>
+						</ul>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" th:href="@{/board/list}" data-match="board">[[#{menu.board}]]</a>
+					</li>
+					<!-- 관리자 전용 메뉴 -->
+					<li class="nav-item dropdown" sec:authorize="hasRole('ROLE_ADMIN')">
+						<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+						   data-match="books/add books/update order">[[#{menu.admin}]]</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" th:href="@{/books/add}">[[#{menu.addBook}]]</a></li>
+							<li><a class="dropdown-item" th:href="@{/order/list}">[[#{menu.orders}]]</a></li>
+						</ul>
+					</li>
+				</ul>
+
+				<!-- 오른쪽: 언어 · 장바구니 · 회원 -->
+				<ul class="navbar-nav align-items-lg-center gap-lg-1">
+					<!-- 언어 선택: 현재 페이지에 ?lang= 을 붙여 다시 열기(아래 스크립트) -->
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-globe me-1" viewBox="0 0 16 16" aria-hidden="true">
+								<path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.468 1.068c.552 1.035 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49c.062.89.291 1.733.656 2.5zm6.853 3.472A7 7 0 0 0 13.745 12H11.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.597.933M8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855q.26-.487.468-1.068zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.855 4a8 8 0 0 0-.468-1.068C9.835 1.897 9.17 1.282 8.5 1.077V4z"/>
+							</svg>[[#{menu.language}]]
+						</a>
+						<ul class="dropdown-menu dropdown-menu-end">
+							<li><a class="dropdown-item" href="?lang=ko" data-lang="ko">한국어</a></li>
+							<li><a class="dropdown-item" href="?lang=en" data-lang="en">English</a></li>
+							<li><a class="dropdown-item" href="?lang=ja" data-lang="ja">日本語</a></li>
+						</ul>
+					</li>
+
+					<li class="nav-item" sec:authorize="isAuthenticated()">
+						<a class="nav-link" th:href="@{/cart}" data-match="cart">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart3 me-1" viewBox="0 0 16 16" aria-hidden="true">
+								<path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+							</svg>[[#{menu.cart}]]
+						</a>
+					</li>
+
+					<!-- 비로그인: 로그인 · 회원가입 -->
+					<li class="nav-item" sec:authorize="isAnonymous()">
+						<a class="nav-link" th:href="@{/login}" data-match="login">[[#{menu.login}]]</a>
+					</li>
+					<li class="nav-item ms-lg-1" sec:authorize="isAnonymous()">
+						<a class="btn btn-primary btn-sm my-2 my-lg-0" th:href="@{/members/add}">[[#{menu.join}]]</a>
+					</li>
+
+					<!-- 로그인: "OOO님" 메뉴(회원정보 수정 · 로그아웃) -->
+					<li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+						<a class="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+						   data-match="members/update mypage">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle me-1" viewBox="0 0 16 16" aria-hidden="true">
+								<path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+								<path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+							</svg>[[#{menu.greeting(${#authentication.name})}]]
+						</a>
+						<ul class="dropdown-menu dropdown-menu-end">
+							<li><a class="dropdown-item" th:href="@{/mypage}">[[#{menu.mypage}]]</a></li>
+							<li><a class="dropdown-item" th:href="@{'/members/update/'+${#authentication.name}}">[[#{menu.editMember}]]</a></li>
+							<li><hr class="dropdown-divider"></li>
+							<li>
+								<!-- 로그아웃은 CSRF 토큰이 담긴 POST 로만 -->
+								<form th:action="@{/logout}" method="post" class="m-0">
+									<button type="submit" class="dropdown-item">[[#{menu.logout}]]</button>
+								</form>
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+</header>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<!-- 자바스크립트 확인창 문구(현재 언어의 messages 파일에서 가져옴) -->
+<script th:inline="javascript">
+	// 애플리케이션 주소(context path, 예: /BookMarket/). 자바스크립트에서 주소를 만들 때 사용
+	var CONTEXT_PATH = [[@{/}]];
+	var MSG = {
+		cartAdd: [[#{js.cart.add}]],
+		cartClear: [[#{js.cart.clear}]],
+		bookDelete: [[#{js.book.delete}]],
+		passwordCheck: [[#{js.password.check}]]
+	};
+</script>
+<script>
+	// 언어 링크: 현재 주소의 다른 값(예: ?id=ISBN1234)은 그대로 두고 lang 만 바꿈
+	document.querySelectorAll('a[data-lang]').forEach(function (a) {
+		var url = new URL(window.location.href);
+		url.searchParams.set('lang', a.dataset.lang);
+		a.href = url.pathname + url.search;
+	});
+
+	// 현재 페이지 메뉴 강조: context path 를 뺀 주소가 data-match 의 값으로 시작하는 메뉴 중
+	// 가장 길게 일치하는 것 하나에 .active (예: /books/add 는 "도서목록"이 아니라 "관리자")
+	(function () {
+		var path = window.location.pathname.substring(CONTEXT_PATH.length);
+		var best = null, bestLen = 0;
+		document.querySelectorAll('.site-header [data-match]').forEach(function (a) {
+			a.dataset.match.split(' ').forEach(function (prefix) {
+				var hit = path === prefix || path.indexOf(prefix + '/') === 0;
+				if (hit && prefix.length > bestLen) { best = a; bestLen = prefix.length; }
+			});
+		});
+		if (best) { best.classList.add('active'); best.setAttribute('aria-current', 'page'); }
+	})();
+</script>

@@ -1,0 +1,181 @@
+<html xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{book.title}]]</title>
+	<script th:src="@{/js/controllers.js}"></script>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{book.heading})}"></div>
+
+	<!-- 위치: 도서 목록 > 도서명 -->
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb small">
+			<li class="breadcrumb-item"><a th:href="@{/books}" class="text-decoration-none">[[#{books.title}]]</a></li>
+			<li class="breadcrumb-item active text-truncate" aria-current="page" th:text="${book.name}"></li>
+		</ol>
+	</nav>
+
+	<!--/* 스타일은 custom.css 의 "도서 상세" */-->
+	<div class="book-detail">
+		<div class="row g-4 g-lg-5">
+			<!-- 왼쪽: 표지 -->
+			<div class="col-md-5 col-lg-4">
+				<div class="book-detail-cover">
+					<img th:if="${!#strings.isEmpty(book.fileName)}" th:src="@{'/images/'+${book.fileName}}" th:alt="${book.name}">
+					<span th:unless="${!#strings.isEmpty(book.fileName)}" class="text-muted">No Image</span>
+				</div>
+				<div class="text-center mt-2" th:if="${!#strings.isEmpty(book.fileName)}">
+					<a th:href="@{download(file=${book.fileName})}" class="small text-decoration-none">[[#{book.download}]]</a>
+				</div>
+			</div>
+
+			<!-- 오른쪽: 요약 · 가격 · 버튼 -->
+			<div class="col-md-7 col-lg-8 d-flex flex-column">
+				<div class="d-flex flex-wrap gap-1 mb-2" th:with="cond=${book.condition == null ? '' : #strings.toLowerCase(book.condition)}">
+					<span class="badge rounded-pill text-bg-light border" th:text="${book.category}"></span>
+					<th:block th:switch="${cond}">
+						<span th:case="'new'" class="badge rounded-pill text-bg-success">New</span>
+						<span th:case="'old'" class="badge rounded-pill text-bg-secondary">Old</span>
+						<span th:case="'e-book'" class="badge rounded-pill text-bg-info">E-Book</span>
+					</th:block>
+					<span th:if="${book.unitsInStock <= 0}" class="badge rounded-pill text-bg-danger">[[#{books.soldOut}]]</span>
+				</div>
+
+				<h2 class="book-detail-title" th:text="${book.name}"></h2>
+				<p class="text-body-secondary mb-2" th:text="${book.author} + ' · ' + ${book.publisher}"></p>
+				<!-- 별점 요약: 누르면 아래 리뷰로 이동 -->
+				<a href="#reviews" class="book-detail-rating mb-4">
+					<th:block th:if="${ratingCount != null}">
+						<span th:replace="~{/module/rating :: stars(${ratingStars})}"></span>
+						<strong th:text="${#numbers.formatDecimal(ratingAverage, 1, 1)}"></strong>
+						<span class="text-body-secondary" th:text="#{review.count(${ratingCount})}"></span>
+					</th:block>
+					<span th:if="${ratingCount == null}" class="text-body-secondary">[[#{review.none.short}]]</span>
+				</a>
+
+				<div class="book-detail-price mb-4">
+					<span th:text="${#numbers.formatInteger(book.unitPrice, 1, 'COMMA')} + #{common.won}"></span>
+				</div>
+
+				<!-- 상세 정보 -->
+				<dl class="book-detail-info mb-4">
+					<dt>[[#{book.code}]]</dt>             <dd th:text="${book.bookId}"></dd>
+					<dt>[[#{addBook.form.author.label}]]</dt>      <dd th:text="${book.author}"></dd>
+					<dt>[[#{addBook.form.publisher.label}]]</dt>   <dd th:text="${book.publisher}"></dd>
+					<dt>[[#{addBook.form.releaseDate.label}]]</dt> <dd th:text="${book.releaseDate}"></dd>
+					<dt>[[#{addBook.form.category.label}]]</dt>    <dd th:text="${book.category}"></dd>
+					<dt>[[#{addBook.form.unitsInStock.label}]]</dt>
+					<dd th:classappend="${book.unitsInStock <= 0} ? 'text-danger fw-semibold'" th:text="${book.unitsInStock}"></dd>
+				</dl>
+
+				<!-- 장바구니 담기: controllers.js 의 addToCart 가 이 폼(PUT, CSRF)을 제출 -->
+				<form name="addForm" id="addForm" method="post" class="mt-auto">
+					<input type="hidden" name="_method" value="put"/>
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+					<div class="d-flex flex-wrap gap-2">
+						<a th:if="${book.unitsInStock > 0}" th:href="'javascript:addToCart(\''+${book.bookId}+'\')'" class="btn btn-primary btn-lg px-4">[[#{book.order}]]</a>
+						<button th:unless="${book.unitsInStock > 0}" type="button" class="btn btn-secondary btn-lg px-4" disabled>[[#{books.soldOut}]]</button>
+						<a th:href="@{/cart}" class="btn btn-outline-primary btn-lg">[[#{menu.cart}]]</a>
+						<a th:href="@{/books}" class="btn btn-outline-secondary btn-lg">[[#{books.title}]]</a>
+					</div>
+				</form>
+
+				<!-- 관리자 전용: 수정 · 삭제 -->
+				<div sec:authorize="hasRole('ROLE_ADMIN')" class="book-detail-admin">
+					<span class="small text-body-secondary me-auto">[[#{menu.admin}]]</span>
+					<a th:href="@{'/books/update?id='+${book.bookId}}" class="btn btn-outline-success btn-sm">[[#{common.edit}]]</a>
+					<a th:href="'javascript:deleteConfirm(\''+${book.bookId}+'\')'" class="btn btn-outline-danger btn-sm">[[#{common.delete}]]</a>
+				</div>
+				<!-- 도서 삭제: CSRF 토큰이 담긴 POST 폼으로 전송(controllers.js 의 deleteConfirm 에서 submit) -->
+				<form sec:authorize="hasRole('ROLE_ADMIN')" name="deleteForm" th:action="@{/books/delete}" method="post">
+					<input type="hidden" name="id" th:value="${book.bookId}"/>
+				</form>
+			</div>
+		</div>
+
+		<!-- 아래: 책 소개 -->
+		<section class="book-detail-desc" th:if="${!#strings.isEmpty(book.description)}">
+			<h3 class="h5 fw-bold mb-3">[[#{addBook.form.description.label}]]</h3>
+			<p class="mb-0" th:text="${book.description}"></p>
+		</section>
+
+		<!-- 리뷰: 별점 요약 · 작성 폼(로그인, 도서당 한 번) · 목록(본인 리뷰나 관리자는 삭제) -->
+		<section class="book-reviews" id="reviews">
+			<div class="home-section-head">
+				<h3 class="home-section-title">[[#{review.title}]] <span class="text-body-secondary fs-6" th:text="${reviews.size()}"></span></h3>
+			</div>
+
+			<div class="alert alert-danger py-2 small" th:if="${reviewError != null}" role="alert">
+				[[${#messages.msgOrNull(reviewError)} ?: ${reviewError}]]
+			</div>
+
+			<!-- 작성 폼 -->
+			<form th:if="${loginId != null and !hasReviewed}" th:action="@{'/reviews/add/' + ${book.bookId}}" method="post" class="review-form">
+				<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+					<span class="small fw-semibold">[[#{review.rating}]]</span>
+					<!-- 별점 선택: 5 → 1 순서로 두고 CSS(direction: rtl)로 왼쪽부터 채워 보이게 -->
+					<div class="star-input" role="radiogroup" th:aria-label="#{review.rating}">
+						<th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+							<input type="radio" name="rating" th:id="'rating' + ${i}" th:value="${i}"
+							       th:checked="${reviewRating != null ? reviewRating == i : i == 5}">
+							<label th:for="'rating' + ${i}" th:title="${i} + ' / 5'">★</label>
+						</th:block>
+					</div>
+				</div>
+				<textarea name="content" rows="3" class="form-control" maxlength="500" required
+				          th:placeholder="#{review.placeholder}" th:text="${reviewContent}"></textarea>
+				<div class="d-flex justify-content-end mt-2">
+					<button type="submit" class="btn btn-primary px-4">[[#{review.submit}]]</button>
+				</div>
+			</form>
+			<p th:if="${loginId == null}" class="review-note">
+				<a th:href="@{/login}" class="fw-semibold text-decoration-none">[[#{menu.login}]]</a> [[#{review.loginRequired}]]
+			</p>
+			<p th:if="${hasReviewed}" class="review-note">[[#{review.already}]]</p>
+
+			<!-- 목록 -->
+			<ul class="review-list" th:unless="${reviews.isEmpty()}">
+				<li class="review-item" th:each="review : ${reviews}">
+					<div class="d-flex align-items-center gap-2 mb-1">
+						<span th:replace="~{/module/rating :: stars(${review.rating})}"></span>
+						<strong class="small" th:text="${review.writer}"></strong>
+						<span class="small text-body-secondary" th:text="${#temporals.format(review.createdDate, 'yyyy-MM-dd')}"></span>
+						<form th:if="${loginId != null and (review.writerid == loginId or isAdmin)}" th:action="@{'/reviews/delete/' + ${review.id}}"
+						      method="post" class="ms-auto m-0">
+							<button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0"
+							        th:data-confirm="#{review.delete.confirm}" onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+						</form>
+					</div>
+					<p class="mb-0 review-content" th:text="${review.content}"></p>
+				</li>
+			</ul>
+			<p th:if="${reviews.isEmpty()}" class="text-center text-body-secondary py-4 mb-0">[[#{review.none}]]</p>
+		</section>
+
+		<!-- 최근 본 도서(브라우저에 저장, static/js/recent.js): 지금 보는 도서는 빼고 표시, 없으면 숨김 -->
+		<section class="recent-books d-none" id="recentBooks">
+			<div class="home-section-head">
+				<h3 class="home-section-title">[[#{recent.title}]]</h3>
+			</div>
+			<div class="recent-list"></div>
+		</section>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+<script th:src="@{/js/recent.js}"></script>
+<!-- 지금 보는 도서 정보(최근 본 도서 저장용) -->
+<script th:inline="javascript">
+	RecentBooks.add({
+		id: [[${book.bookId}]],
+		name: [[${book.name}]],
+		author: [[${book.author}]],
+		price: [[${#numbers.formatInteger(book.unitPrice, 1, 'COMMA')} + #{common.won}]],
+		image: [[${#strings.isEmpty(book.fileName)} ? '' : @{'/images/' + ${book.fileName}}]]
+	});
+	RecentBooks.render('recentBooks', [[${book.bookId}]]);
+</script>
+</body>
+</html>

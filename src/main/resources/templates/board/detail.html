@@ -1,0 +1,79 @@
+<html>
+  <head>
+    <th:block th:replace="~{/module/head :: common}"></th:block>
+    <title>[[#{board.detail.title}]]</title>
+  </head>
+  <body>
+  <div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{board.detail.title})}"></div>
+
+	<!--/* 게시글 상세보기(읽기 전용): 수정은 수정 버튼으로 이동한 수정 화면에서 */-->
+	<div class="card">
+		<div class="card-header bg-white py-3">
+			<h3 class="mb-2" th:text="${board.title}"></h3>
+			<div class="text-muted small">
+				<span>[[#{board.writer}]]: <strong th:text="${board.writer}"></strong></span>
+				<span class="mx-2">|</span>
+				<span>[[#{board.created}]]: <span th:text="${#temporals.format(board.createdDate, 'yyyy-MM-dd HH:mm')}"></span></span>
+				<th:block th:if="${board.modifiedDate != null and board.createdDate != null
+				                   and #temporals.format(board.modifiedDate, 'yyyyMMddHHmm') != #temporals.format(board.createdDate, 'yyyyMMddHHmm')}">
+					<span class="mx-2">|</span>
+					<span>[[#{board.modified}]]: <span th:text="${#temporals.format(board.modifiedDate, 'yyyy-MM-dd HH:mm')}"></span></span>
+				</th:block>
+			</div>
+		</div>
+		<!-- 줄바꿈은 그대로 보이고, 내용은 th:text 로 출력해 HTML 태그가 실행되지 않음 -->
+		<div class="card-body" style="white-space: pre-wrap; min-height: 200px;" th:text="${board.content}"></div>
+	</div>
+
+	<div class="d-flex gap-2 mt-3">
+		<a th:href="@{/board/list}" class="btn btn-primary">[[#{common.list}]]</a>
+		<div class="ms-auto d-flex gap-2">
+			<a th:if="${canEdit}" th:href="@{'/board/edit/' + ${board.id}}" class="btn btn-success">[[#{common.edit}]]</a>
+			<!-- 삭제는 CSRF 토큰이 담긴 POST 로만 -->
+			<form th:if="${canDelete}" th:action="@{'/board/delete/' + ${board.id}}" method="post" class="m-0">
+				<button type="submit" class="btn btn-danger" th:data-confirm="#{board.delete.confirm}"
+				        onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+			</form>
+		</div>
+	</div>
+
+	<!--/* 댓글: 목록(오래된 순) + 작성 폼(로그인 사용자만) */-->
+	<div id="comments" class="mt-5">
+		<h5 class="mb-3">[[#{comment.title}]] <span class="badge bg-secondary" th:text="${comments.size()}"></span></h5>
+
+		<ul class="list-group mb-3">
+			<li class="list-group-item" th:each="c : ${comments}">
+				<div class="d-flex align-items-center">
+					<strong th:text="${c.writer}"></strong>
+					<small class="text-muted ms-2" th:text="${#temporals.format(c.createdDate, 'yyyy-MM-dd HH:mm')}"></small>
+					<!--/* 삭제: 본인 댓글 또는 관리자, CSRF 토큰이 담긴 POST 로만 */-->
+					<form th:if="${c.writerid == loginId or isAdmin}" th:action="@{'/comments/delete/' + ${c.id}}" method="post" class="ms-auto m-0">
+						<button type="submit" class="btn btn-sm btn-outline-danger" th:data-confirm="#{comment.delete.confirm}"
+						        onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+					</form>
+				</div>
+				<div class="mt-1" style="white-space: pre-wrap;" th:text="${c.content}"></div>
+			</li>
+			<li class="list-group-item text-muted text-center" th:if="${comments.isEmpty()}">[[#{comment.empty}]]</li>
+		</ul>
+
+		<form sec:authorize="isAuthenticated()" th:action="@{'/comments/add/' + ${board.id}}" method="post">
+			<textarea name="content" rows="3" maxlength="500" class="form-control"
+			          th:classappend="${commentError != null} ? 'is-invalid'"
+			          th:placeholder="#{comment.placeholder}" th:text="${commentContent}"></textarea>
+			<div class="invalid-feedback" th:if="${commentError != null}" th:text="#{${commentError}}"></div>
+			<div class="text-end mt-2">
+				<button type="submit" class="btn btn-primary">[[#{comment.submit}]]</button>
+			</div>
+		</form>
+		<p sec:authorize="!isAuthenticated()" class="text-muted">
+			<a th:href="@{/login}">[[#{comment.loginRequired}]]</a>
+		</p>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+  </div>
+  </body>
+</html>

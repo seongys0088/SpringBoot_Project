@@ -1,0 +1,109 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{books.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+
+ <th:block th:replace="~{/module/header}"></th:block>
+
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{books.title})}"></div>
+
+	<!--/* 목록 도구줄: 왼쪽 개수·검색 안내 / 오른쪽 검색 막대(GET /books?searchType=...&keyword=...) */-->
+	<div class="list-toolbar" th:with="count=${totalItems != null ? totalItems : bookList.size()}">
+		<div class="list-toolbar-info">
+			<th:block th:if="${#strings.isEmpty(keyword)}">[[#{books.count(${count})}]]</th:block>
+			<th:block th:unless="${#strings.isEmpty(keyword)}">
+				[[#{search.resultFor}]] <strong class="text-body" th:text="'&quot;' + ${keyword} + '&quot;'"></strong>
+				<span class="mx-1">·</span>[[#{books.count(${count})}]]
+				<a th:href="@{/books}" class="ms-2 link-secondary link-underline-opacity-0 link-underline-opacity-75-hover">&times; [[#{search.reset}]]</a>
+			</th:block>
+		</div>
+		<form th:action="@{/books}" method="get" class="search-bar" role="search">
+			<input type="hidden" name="sort" th:if="${sort != null and sort != 'default'}" th:value="${sort}">
+			<div class="input-group">
+				<select name="searchType" class="form-select search-type" th:aria-label="#{search.button}">
+					<option value="all" th:selected="${searchType == 'all'}">[[#{search.all}]]</option>
+					<option value="name" th:selected="${searchType == 'name'}">[[#{search.name}]]</option>
+					<option value="author" th:selected="${searchType == 'author'}">[[#{search.author}]]</option>
+					<option value="publisher" th:selected="${searchType == 'publisher'}">[[#{search.publisher}]]</option>
+				</select>
+				<input type="search" name="keyword" class="form-control" maxlength="50"
+				       th:value="${keyword}" th:placeholder="#{search.placeholder}" th:aria-label="#{search.placeholder}">
+				<button type="submit" class="btn btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg><span class="d-none d-sm-inline ms-1">[[#{search.button}]]</span></button>
+			</div>
+		</form>
+	</div>
+	<!-- 정렬: 검색 조건은 유지하고 1페이지부터(분야별 목록처럼 페이지 나누기가 없는 화면에서는 숨김) -->
+	<nav class="sort-tabs" th:if="${sort != null}" th:aria-label="#{sort.label}">
+		<a th:each="s : ${ {'default', 'latest', 'priceAsc', 'priceDesc', 'name'} }"
+		   th:href="${#strings.isEmpty(keyword)} ? @{/books(sort=${s})} : @{/books(sort=${s}, searchType=${searchType}, keyword=${keyword})}"
+		   th:classappend="${s == sort} ? 'active'" th:attr="aria-current=${s == sort ? 'true' : null}"
+		   th:text="#{'sort.' + ${s}}"></a>
+	</nav>
+		<p th:if="${bookList.isEmpty()}" class="text-center text-muted py-5">[[#{search.noResult}]]</p>
+
+	<!--/* 도서 카드: 넓은 화면 3열 / 태블릿 2열 / 휴대폰 1열, 스타일은 custom.css 의 "도서 목록 카드" */-->
+	<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+		<div class="col" th:each="book:${bookList}">
+			<div class="card h-100 book-card">
+				<!-- 표지: 같은 크기 영역 안에 비율 유지 -->
+				<a th:href="@{/books/book(id=${book.bookId})}" class="book-cover">
+					<img th:if="${!#strings.isEmpty(book.fileName)}" th:src="@{'/images/'+${book.fileName}}" th:alt="${book.name}">
+					<span th:unless="${!#strings.isEmpty(book.fileName)}" class="text-muted small">No Image</span>
+				</a>
+				<div class="card-body d-flex flex-column">
+					<!-- 분류 · 상태(DB 값의 대소문자가 섞여 있어 소문자로 비교) · 품절 -->
+					<div class="d-flex flex-wrap gap-1 mb-2" th:with="cond=${book.condition == null ? '' : #strings.toLowerCase(book.condition)}">
+						<span class="badge rounded-pill text-bg-light border" th:text="${book.category}"></span>
+						<th:block th:switch="${cond}">
+							<span th:case="'new'" class="badge rounded-pill text-bg-success">New</span>
+							<span th:case="'old'" class="badge rounded-pill text-bg-secondary">Old</span>
+							<span th:case="'e-book'" class="badge rounded-pill text-bg-info">E-Book</span>
+						</th:block>
+						<span th:if="${book.unitsInStock <= 0}" class="badge rounded-pill text-bg-danger">[[#{books.soldOut}]]</span>
+					</div>
+					<h5 class="card-title book-title">
+						<a th:href="@{/books/book(id=${book.bookId})}" class="link-body-emphasis text-decoration-none" th:text="${book.name}"></a>
+					</h5>
+					<p class="card-text small text-body-secondary mb-1">
+						<span th:text="${book.author}"></span>
+						<span th:replace="~{/module/rating :: summary(${ratings?.get(book.bookId)})}"></span>
+					</p>
+					<p class="card-text small text-body-secondary" th:text="${book.publisher} + ' · ' + ${book.releaseDate}"></p>
+					<p class="card-text small book-desc" th:text="${book.description}"></p>
+					<!-- 가격 · 상세보기: 카드 맨 아래에 붙임(mt-auto) -->
+					<div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+						<span class="fs-5 fw-bold" th:text="${#numbers.formatInteger(book.unitPrice, 1, 'COMMA')} + #{common.won}"></span>
+						<a th:href="@{/books/book(id=${book.bookId})}" class="btn btn-outline-primary btn-sm">[[#{books.detail}]] &raquo;</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 페이지 나누기: 검색 조건(searchType, keyword)을 유지한 채 이동 -->
+	<nav th:if="${totalPages != null and totalPages > 1}" class="mt-4">
+		<ul class="pagination justify-content-center">
+			<li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+				<a class="page-link" th:href="@{/books(pageNum=1, searchType=${searchType}, keyword=${keyword}, sort=${sort})}" aria-label="First">&laquo;</a>
+			</li>
+			<li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+				<a class="page-link" th:href="@{/books(pageNum=${currentPage - 1}, searchType=${searchType}, keyword=${keyword}, sort=${sort})}" aria-label="Previous">&lsaquo;</a>
+			</li>
+			<li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${i == currentPage} ? 'active'">
+				<a class="page-link" th:href="@{/books(pageNum=${i}, searchType=${searchType}, keyword=${keyword}, sort=${sort})}" th:text="${i}"></a>
+			</li>
+			<li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+				<a class="page-link" th:href="@{/books(pageNum=${currentPage + 1}, searchType=${searchType}, keyword=${keyword}, sort=${sort})}" aria-label="Next">&rsaquo;</a>
+			</li>
+			<li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+				<a class="page-link" th:href="@{/books(pageNum=${totalPages}, searchType=${searchType}, keyword=${keyword}, sort=${sort})}" aria-label="Last">&raquo;</a>
+			</li>
+		</ul>
+	</nav>
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

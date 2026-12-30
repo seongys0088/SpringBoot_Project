@@ -1,0 +1,27 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.cancelled.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.cancelled.title})}"></div>
+
+	<!-- 주문 취소 안내 -->
+	<div class="form-card form-card-narrow order-result">
+		<div class="order-result-icon is-muted" aria-hidden="true">
+			<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+		</div>
+		<h2 class="h4 fw-bold mb-2">[[#{order.cancelled.msg}]]</h2>
+		<p class="text-body-secondary mb-4">[[#{order.cancelled.desc}]]</p>
+		<div class="d-flex flex-wrap justify-content-center gap-2">
+			<a th:href="@{/books}" class="btn btn-primary px-4">[[#{welcome.cta.browse}]]</a>
+			<a th:href="@{/}" class="btn btn-outline-secondary px-4">[[#{order.home}]]</a>
+		</div>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

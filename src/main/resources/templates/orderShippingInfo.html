@@ -1,0 +1,61 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.shipping.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.shipping.title})}"></div>
+
+	<div class="form-card">
+		<div th:replace="~{/module/orderSteps :: orderSteps(2)}"></div>
+		<h2 class="form-card-title">[[#{order.shipping.legend}]]</h2>
+		<p class="form-card-subtitle">[[#{order.form.subtitle}]]</p>
+
+		<form th:object="${shipping}" th:action="@{/order/orderShippingInfo}" method="post">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label for="name" class="form-label">[[#{label.name}]]</label>
+					<input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" maxlength="20" autocomplete="name">
+					<div class="invalid-feedback d-block" th:errors="*{name}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="date" class="form-label">[[#{label.shipDate}]]</label>
+					<input type="text" class="form-control" th:field="*{date}" th:errorclass="is-invalid" maxlength="10" placeholder="yyyy/mm/dd">
+					<div class="invalid-feedback d-block" th:errors="*{date}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="address.country" class="form-label">[[#{label.country}]]</label>
+					<input type="text" class="form-control" th:field="*{address.country}" th:errorclass="is-invalid" maxlength="20" autocomplete="country-name">
+					<div class="invalid-feedback d-block" th:errors="*{address.country}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="address.zipcode" class="form-label">[[#{label.zipcode}]]</label>
+					<input type="text" class="form-control" th:field="*{address.zipcode}" th:errorclass="is-invalid" maxlength="10" autocomplete="postal-code">
+					<div class="invalid-feedback d-block" th:errors="*{address.zipcode}"></div>
+				</div>
+				<div class="col-md-7">
+					<label for="address.addressname" class="form-label">[[#{label.address}]]</label>
+					<input type="text" class="form-control" th:field="*{address.addressname}" th:errorclass="is-invalid" maxlength="100" autocomplete="address-line1">
+					<div class="invalid-feedback d-block" th:errors="*{address.addressname}"></div>
+				</div>
+				<div class="col-md-5">
+					<label for="address.detailname" class="form-label">[[#{label.detailAddress}]]</label>
+					<input type="text" class="form-control" th:field="*{address.detailname}" th:errorclass="is-invalid" maxlength="100" autocomplete="address-line2">
+					<div class="invalid-feedback d-block" th:errors="*{address.detailname}"></div>
+				</div>
+			</div>
+
+			<div class="form-actions">
+				<a th:href="@{/order/orderCancelled}" class="btn btn-outline-secondary form-actions-start">[[#{common.cancel}]]</a>
+				<a th:href="@{/order/orderCustomerInfo}" class="btn btn-outline-secondary">[[#{common.prev}]]</a>
+				<button type="submit" class="btn btn-primary px-4">[[#{common.submit}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

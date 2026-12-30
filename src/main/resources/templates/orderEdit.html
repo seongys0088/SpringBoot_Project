@@ -1,0 +1,74 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.info.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.info.title})}"></div>
+
+	<div class="form-card form-card-wide">
+		<h2 class="form-card-title d-flex align-items-center gap-2">
+			[[#{order.finished.number}]]
+			<span class="badge rounded-pill text-bg-light border fs-6" th:text="${order.orderId}"></span>
+		</h2>
+		<p class="form-card-subtitle">[[#{order.edit.subtitle}]]</p>
+
+		<!-- 배송 정보 수정(관리자): 고객·주문 도서는 바꿀 수 없어 아래에 표시만 함 -->
+		<form th:object="${order}" th:action="@{/order/save}" method="post">
+			<input type="hidden" th:field="*{orderId}">
+			<input type="hidden" th:field="*{shipping.id}">
+
+			<h3 class="order-info-title">[[#{label.shipAddress}]]</h3>
+			<div class="row g-3 mb-4">
+				<div class="col-md-6">
+					<label for="shipping.name" class="form-label">[[#{label.name}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.name}" th:errorclass="is-invalid" maxlength="20">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.name}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="shipping.date" class="form-label">[[#{label.shipDate}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.date}" th:errorclass="is-invalid" maxlength="10" placeholder="yyyy/mm/dd">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.date}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="shipping.address.country" class="form-label">[[#{label.country}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.address.country}" th:errorclass="is-invalid" maxlength="20">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.address.country}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="shipping.address.zipcode" class="form-label">[[#{label.zipcode}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.address.zipcode}" th:errorclass="is-invalid" maxlength="10">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.address.zipcode}"></div>
+				</div>
+				<div class="col-md-7">
+					<label for="shipping.address.addressname" class="form-label">[[#{label.address}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.address.addressname}" th:errorclass="is-invalid" maxlength="100">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.address.addressname}"></div>
+				</div>
+				<div class="col-md-5">
+					<label for="shipping.address.detailname" class="form-label">[[#{label.detailAddress}]]</label>
+					<input type="text" class="form-control" th:field="*{shipping.address.detailname}" th:errorclass="is-invalid" maxlength="100">
+					<div class="invalid-feedback d-block" th:errors="*{shipping.address.detailname}"></div>
+				</div>
+			</div>
+
+			<div class="row g-3 mb-4">
+				<div class="col-12"><div th:replace="~{/module/orderParts :: billingCard}"></div></div>
+			</div>
+			<div th:replace="~{/module/orderParts :: itemsTable}"></div>
+
+			<div class="form-actions">
+				<button type="submit" th:formaction="@{'/order/delete/' + ${order.orderId}}" formnovalidate class="btn btn-outline-danger form-actions-start"
+				        th:data-confirm="#{order.delete.confirm}" onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+				<a th:href="@{/order/list}" class="btn btn-outline-secondary">[[#{menu.orders}]]</a>
+				<button type="submit" class="btn btn-primary px-4">[[#{common.edit}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

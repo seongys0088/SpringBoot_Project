@@ -1,0 +1,35 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.info.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.info.title})}"></div>
+
+	<div class="form-card form-card-wide">
+		<div th:replace="~{/module/orderSteps :: orderSteps(3)}"></div>
+		<h2 class="form-card-title">[[#{order.receipt}]]</h2>
+		<p class="form-card-subtitle">[[#{order.confirm.subtitle}]]</p>
+
+		<!-- 재고 부족 등 -->
+		<div class="alert alert-danger py-2 small" th:if="${errorMessage != null}" role="alert">[[${errorMessage}]]</div>
+
+		<div class="row g-3 mb-4">
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: shippingCard}"></div></div>
+			<div class="col-md-6"><div th:replace="~{/module/orderParts :: billingCard}"></div></div>
+		</div>
+		<div th:replace="~{/module/orderParts :: itemsTable}"></div>
+
+		<form th:object="${order}" th:action="@{/order/orderConfirmation}" method="post" class="form-actions">
+			<a th:href="@{/order/orderCancelled}" class="btn btn-outline-secondary form-actions-start">[[#{common.cancel}]]</a>
+			<a th:href="@{/order/orderShippingInfo}" class="btn btn-outline-secondary">[[#{common.prev}]]</a>
+			<button type="submit" class="btn btn-primary px-4">[[#{order.complete}]]</button>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

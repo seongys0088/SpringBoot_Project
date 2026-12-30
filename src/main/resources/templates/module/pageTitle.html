@@ -1,0 +1,9 @@
+<!--/*
+  페이지 상단 제목 배너(스타일은 static/css/custom.css 의 "페이지 제목 배너")
+  사용법: <div th:replace="~{/module/pageTitle :: pageTitle(#{books.title})}"></div>
+  (오류 페이지, 환영 페이지처럼 내용이 다른 박스는 각 페이지에 그대로 둠)
+*/-->
+<div th:fragment="pageTitle(title)" class="page-title mb-4">
+	<p class="page-title-eyebrow">BookMarket</p>
+	<h1 class="page-title-heading" th:text="${title}"></h1>
+</div>

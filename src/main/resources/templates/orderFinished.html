@@ -1,0 +1,33 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{order.finished.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{order.finished.title})}"></div>
+
+	<!-- 주문 완료 안내 -->
+	<div class="form-card form-card-narrow order-result">
+		<div class="order-result-icon is-success" aria-hidden="true">
+			<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg>
+		</div>
+		<h2 class="h4 fw-bold mb-2">[[#{order.finished.thanks}]]</h2>
+		<p class="text-body-secondary mb-4">[[#{order.finished.date(${order.shipping.date})}]]</p>
+
+		<div class="order-result-number">
+			<span class="small text-body-secondary">[[#{order.finished.number}]]</span>
+			<strong class="fs-4" th:text="${order.orderId}"></strong>
+		</div>
+
+		<div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+			<a th:href="@{/books}" class="btn btn-primary px-4">[[#{cart.continue}]]</a>
+			<a th:href="@{/}" class="btn btn-outline-secondary px-4">[[#{order.home}]]</a>
+		</div>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

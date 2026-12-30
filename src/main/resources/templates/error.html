@@ -1,0 +1,41 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{error.page.title}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+
+	<!--/*
+	  스프링 부트 기본 오류 화면(Whitelabel Error Page 대신 사용).
+	  컨트롤러 밖에서 생긴 오류(없는 주소 404 등)에 자동으로 쓰이며, 모델에 status · error · path 가 들어 있음.
+	  컨트롤러 안의 오류는 errorCommon.html / errorBook.html 이 처리. 모양은 custom.css 의 "오류 화면"
+	*/-->
+	<div class="form-card form-card-narrow error-card">
+		<p class="error-code" th:text="${status}">404</p>
+		<th:block th:switch="${status}">
+			<th:block th:case="404">
+				<h1 class="error-title">[[#{error.pageNotFound}]]</h1>
+				<p class="error-detail">[[#{error.pageNotFound.detail}]]</p>
+			</th:block>
+			<th:block th:case="403">
+				<h1 class="error-title">[[#{error.accessDenied}]]</h1>
+			</th:block>
+			<th:block th:case="*">
+				<h1 class="error-title">[[#{error.common}]]</h1>
+			</th:block>
+		</th:block>
+		<p class="error-url" th:if="${path != null}" th:text="${path}"></p>
+
+		<div class="error-actions">
+			<a href="javascript:history.back()" class="btn btn-outline-secondary">&laquo; [[#{error.back}]]</a>
+			<a th:href="@{/}" class="btn btn-outline-secondary">[[#{order.home}]]</a>
+			<a th:href="@{/books}" class="btn btn-primary">[[#{menu.books}]]</a>
+		</div>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

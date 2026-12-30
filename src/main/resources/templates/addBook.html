@@ -1,0 +1,98 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{addBook.form.title.label}]]</title>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{addBook.form.title.label})}"></div>
+
+	<!--/* 로그아웃은 상단 헤더의 회원 메뉴에서(이전의 별도 Logout 버튼은 제거) */-->
+	<div class="form-card form-card-wide">
+		<h2 class="form-card-title">[[#{addBook.form.subtitle.label}]]</h2>
+		<p class="form-card-subtitle">[[#{book.form.subtitle}]]</p>
+
+		<form th:object="${book}" th:action="@{/books/add}" method="post" enctype="multipart/form-data">
+			<div class="row g-3">
+				<div class="col-md-4">
+					<label for="bookId" class="form-label">[[#{addBook.form.bookId.label}]]</label>
+					<input type="text" class="form-control" th:field="*{bookId}" th:errorclass="is-invalid" maxlength="10" placeholder="ISBN1234">
+					<div class="invalid-feedback d-block" th:errors="*{bookId}"></div>
+				</div>
+				<div class="col-md-8">
+					<label for="name" class="form-label">[[#{addBook.form.name.label}]]</label>
+					<input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" maxlength="50">
+					<div class="invalid-feedback d-block" th:errors="*{name}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="author" class="form-label">[[#{addBook.form.author.label}]]</label>
+					<input type="text" class="form-control" th:field="*{author}" th:errorclass="is-invalid" maxlength="50">
+					<div class="invalid-feedback d-block" th:errors="*{author}"></div>
+				</div>
+				<div class="col-md-6">
+					<label for="publisher" class="form-label">[[#{addBook.form.publisher.label}]]</label>
+					<input type="text" class="form-control" th:field="*{publisher}" th:errorclass="is-invalid" maxlength="20">
+					<div class="invalid-feedback d-block" th:errors="*{publisher}"></div>
+				</div>
+				<div class="col-md-4">
+					<label for="category" class="form-label">[[#{addBook.form.category.label}]]</label>
+					<input type="text" class="form-control" th:field="*{category}" th:errorclass="is-invalid" maxlength="20">
+					<div class="invalid-feedback d-block" th:errors="*{category}"></div>
+				</div>
+				<div class="col-md-4">
+					<label for="unitPrice" class="form-label">[[#{addBook.form.unitPrice.label}]]</label>
+					<div class="input-group" th:classappend="${#fields.hasErrors('unitPrice')} ? 'has-validation'">
+						<input type="text" class="form-control" th:field="*{unitPrice}" th:errorclass="is-invalid" inputmode="numeric">
+						<span class="input-group-text" th:text="${#strings.trim(#messages.msg('common.won'))}"></span>
+					</div>
+					<div class="invalid-feedback d-block" th:errors="*{unitPrice}"></div>
+				</div>
+				<div class="col-md-4">
+					<label for="unitsInStock" class="form-label">[[#{addBook.form.unitsInStock.label}]]</label>
+					<input type="text" class="form-control" th:field="*{unitsInStock}" th:errorclass="is-invalid" inputmode="numeric">
+					<div class="invalid-feedback d-block" th:errors="*{unitsInStock}"></div>
+				</div>
+				<div class="col-md-4">
+					<label for="releaseDate" class="form-label">[[#{addBook.form.releaseDate.label}]]</label>
+					<input type="text" class="form-control" th:field="*{releaseDate}" th:errorclass="is-invalid" maxlength="20" placeholder="yyyy/mm/dd">
+					<div class="invalid-feedback d-block" th:errors="*{releaseDate}"></div>
+				</div>
+				<div class="col-md-8">
+					<span class="form-label d-block">[[#{addBook.form.condition.label}]]</span>
+					<!-- 상태: 버튼 모양 라디오(th:field 로 오류 후에도 선택 유지) -->
+					<div class="btn-group" role="group">
+						<input type="radio" class="btn-check" th:field="*{condition}" value="New">
+						<label class="btn btn-outline-primary" th:for="${#ids.prev('condition')}">New</label>
+						<input type="radio" class="btn-check" th:field="*{condition}" value="Old">
+						<label class="btn btn-outline-primary" th:for="${#ids.prev('condition')}">Old</label>
+						<input type="radio" class="btn-check" th:field="*{condition}" value="E-Book">
+						<label class="btn btn-outline-primary" th:for="${#ids.prev('condition')}">E-Book</label>
+					</div>
+					<div class="invalid-feedback d-block" th:errors="*{condition}"></div>
+				</div>
+				<div class="col-12">
+					<label for="description" class="form-label">[[#{addBook.form.description.label}]]</label>
+					<textarea rows="4" class="form-control" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+					<div class="invalid-feedback d-block" th:errors="*{description}"></div>
+				</div>
+				<div class="col-12">
+					<label for="bookImage" class="form-label">[[#{addBook.form.bookImage.label}]]</label>
+					<input type="file" id="bookImage" name="bookImage" class="form-control" accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
+					       th:classappend="${#fields.hasErrors('bookImage')} ? 'is-invalid'">
+					<div class="form-text">jpg, jpeg, png, gif</div>
+					<div class="invalid-feedback d-block" th:errors="*{bookImage}"></div>
+				</div>
+			</div>
+
+			<div class="form-actions">
+				<a th:href="@{/books}" class="btn btn-outline-secondary">[[#{common.cancel}]]</a>
+				<button type="submit" class="btn btn-primary px-4">[[#{addBook.form.button.label}]]</button>
+			</div>
+		</form>
+	</div>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>

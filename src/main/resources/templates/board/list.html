@@ -1,0 +1,108 @@
+<html>
+  <head>
+    <th:block th:replace="~{/module/head :: common}"></th:block>
+    <title>[[#{board.list.title}]]</title>
+  </head>
+<body>
+  <div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{board.list.title})}"></div>
+   <div class="row align-items-md-stretch"> 
+  	 <div>
+		<!--/* 목록 도구줄: 왼쪽 게시글 수·검색 안내 / 오른쪽 검색 막대(정렬은 유지하고 1페이지부터) */-->
+		<div class="list-toolbar">
+			<div class="list-toolbar-info">
+				<th:block th:if="${#strings.isEmpty(keyword)}">[[#{board.count}]]: <strong class="text-body">[[${totalItems}]]</strong></th:block>
+				<th:block th:unless="${#strings.isEmpty(keyword)}">
+					[[#{search.resultFor}]] <strong class="text-body" th:text="'&quot;' + ${keyword} + '&quot;'"></strong>
+					<span class="mx-1">·</span>[[#{board.count}]]: <strong class="text-body">[[${totalItems}]]</strong>
+					<a th:href="@{/board/list}" class="ms-2 link-secondary link-underline-opacity-0 link-underline-opacity-75-hover">&times; [[#{search.reset}]]</a>
+				</th:block>
+			</div>
+			<form th:action="@{/board/page}" method="get" class="search-bar" role="search">
+				<input type="hidden" name="sortField" th:value="${sortField}">
+				<input type="hidden" name="sortDir" th:value="${sortDir}">
+				<div class="input-group">
+					<select name="searchType" class="form-select search-type" th:aria-label="#{search.button}">
+						<option value="titleContent" th:selected="${searchType == 'titleContent'}">[[#{search.titleContent}]]</option>
+						<option value="title" th:selected="${searchType == 'title'}">[[#{board.titleLabel}]]</option>
+						<option value="content" th:selected="${searchType == 'content'}">[[#{board.content}]]</option>
+						<option value="writer" th:selected="${searchType == 'writer'}">[[#{board.writer}]]</option>
+					</select>
+					<input type="search" name="keyword" class="form-control" maxlength="100"
+					       th:value="${keyword}" th:placeholder="#{search.placeholder}" th:aria-label="#{search.placeholder}">
+					<button type="submit" class="btn btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg><span class="d-none d-sm-inline ms-1">[[#{search.button}]]</span></button>
+				</div>
+			</form>
+		</div>
+		<!--/* 게시글 표: 제목은 왼쪽 정렬, 번호·작성자·작성일은 가운데. 스타일은 custom.css 의 "게시판 목록" */-->
+		<!--/* 정렬: 열 이름을 누르면 그 열로 정렬(같은 열을 다시 누르면 방향이 바뀜). 화살표는 지금 정렬 중인 열에만 표시 */-->
+		<div class="board-table-wrap">
+		<table class="table board-list mb-0">
+			<thead>
+				<tr>
+					<th class="col-no d-none d-md-table-cell" th:with="on=${sortField == 'id'}">
+						<a th:href="@{/board/page(pageNum=${currentPage}, sortField='id', sortDir=${on ? reverseSortDir : 'desc'}, searchType=${searchType}, keyword=${keyword})}" th:classappend="${on} ? 'sorted'">#<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+					</th>
+					<th class="col-title" th:with="on=${sortField == 'title'}">
+						<a th:href="@{/board/page(pageNum=${currentPage}, sortField='title', sortDir=${on ? reverseSortDir : 'asc'}, searchType=${searchType}, keyword=${keyword})}" th:classappend="${on} ? 'sorted'">[[#{board.titleLabel}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+					</th>
+					<th class="col-writer" th:with="on=${sortField == 'writer'}">
+						<a th:href="@{/board/page(pageNum=${currentPage}, sortField='writer', sortDir=${on ? reverseSortDir : 'asc'}, searchType=${searchType}, keyword=${keyword})}" th:classappend="${on} ? 'sorted'">[[#{board.writer}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+					</th>
+					<th class="col-date" th:with="on=${sortField == 'createdDate'}">
+						<a th:href="@{/board/page(pageNum=${currentPage}, sortField='createdDate', sortDir=${on ? reverseSortDir : 'desc'}, searchType=${searchType}, keyword=${keyword})}" th:classappend="${on} ? 'sorted'">[[#{board.created}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="board : ${boardList}">
+					<td class="col-no d-none d-md-table-cell" th:text="${board.id}"></td>
+					<td class="col-title">
+						<a th:href="@{'/board/view/' + ${board.id}}" class="board-title-link">
+							<span th:text="${board.title}"></span>
+							<span class="text-danger small ms-1" th:if="${commentCounts[board.id] != null}" th:text="'[' + ${commentCounts[board.id]} + ']'"></span>
+						</a>
+					</td>
+					<td class="col-writer" th:text="${board.writer}"></td>
+					<td class="col-date" th:text="${#temporals.format(board.createdDate, 'yyyy-MM-dd HH:mm')}"></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(boardList)}">
+					<td colspan="4" class="text-center text-body-secondary py-5">[[#{search.noResult}]]</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+
+		<!-- 아래 줄: 가운데 페이지 번호(정렬·검색 조건 유지), 오른쪽 글쓰기 버튼 -->
+		<div class="board-footer">
+			<nav th:if="${totalPages > 1}" class="board-footer-pages">
+				<ul class="pagination mb-0">
+					<li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+						<a class="page-link" th:href="@{/board/page(pageNum=1, sortField=${sortField}, sortDir=${sortDir}, searchType=${searchType}, keyword=${keyword})}" aria-label="First">&laquo;</a>
+					</li>
+					<li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+						<a class="page-link" th:href="@{/board/page(pageNum=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir}, searchType=${searchType}, keyword=${keyword})}" aria-label="Previous">&lsaquo;</a>
+					</li>
+					<li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${i == currentPage} ? 'active'">
+						<a class="page-link" th:href="@{/board/page(pageNum=${i}, sortField=${sortField}, sortDir=${sortDir}, searchType=${searchType}, keyword=${keyword})}" th:text="${i}"></a>
+					</li>
+					<li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+						<a class="page-link" th:href="@{/board/page(pageNum=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir}, searchType=${searchType}, keyword=${keyword})}" aria-label="Next">&rsaquo;</a>
+					</li>
+					<li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+						<a class="page-link" th:href="@{/board/page(pageNum=${totalPages}, sortField=${sortField}, sortDir=${sortDir}, searchType=${searchType}, keyword=${keyword})}" aria-label="Last">&raquo;</a>
+					</li>
+				</ul>
+			</nav>
+			<div class="board-footer-actions">
+				<a sec:authorize="isAuthenticated()" class="btn btn-primary" th:href="@{/board/write}" role="button">[[#{board.write}]]</a>
+			</div>
+		</div>
+	 </div>
+   </div>
+
+     <th:block th:replace="~{/module/footer}"></th:block>
+    </div>
+  </body>
+</html>

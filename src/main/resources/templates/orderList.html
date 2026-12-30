@@ -1,0 +1,90 @@
+<html>
+<head>
+	<th:block th:replace="~{/module/head :: common}"></th:block>
+	<title>[[#{menu.orders}]]</title>
+	<script th:src="@{/js/controllers.js}"></script>
+</head>
+<body>
+<div class="container py-4">
+	<th:block th:replace="~{/module/header}"></th:block>
+	<div th:replace="~{/module/pageTitle :: pageTitle(#{menu.orders})}"></div>
+
+	<!--/* 로그아웃은 상단 헤더의 회원 메뉴에서(이전의 별도 Logout 버튼은 제거) */-->
+	<!-- 도구줄: 왼쪽 주문 수 / 오른쪽 전체 삭제 -->
+	<div class="list-toolbar">
+		<div class="list-toolbar-info">[[#{order.count}]]: <strong class="text-body">[[${totalItems}]]</strong></div>
+		<!-- 전체 삭제: CSRF 토큰이 담긴 POST 폼(th:action 이 토큰 자동 삽입) -->
+		<form name="clearForm" th:action="@{/order/deleteAll}" method="post" class="m-0" th:if="${totalItems > 0}">
+			<button type="submit" class="btn btn-outline-danger btn-sm" th:data-confirm="#{order.deleteAll.confirm}" onclick="return confirm(this.dataset.confirm)">[[#{order.deleteAll}]]</button>
+		</form>
+	</div>
+
+	<!--/* 표 모양은 게시판 목록과 같은 스타일(custom.css 의 .board-table-wrap / .board-list) */-->
+	<!--/* 정렬: 열 이름을 누르면 그 열로 정렬(같은 열을 다시 누르면 방향이 바뀜), 화살표는 정렬 중인 열에만 */-->
+	<div class="board-table-wrap">
+	<table class="table board-list order-list mb-0">
+		<thead>
+			<tr>
+				<th class="col-order-id" th:with="on=${sortField == 'orderId'}">
+					<a th:href="@{/order/page(pageNum=${currentPage}, sortField='orderId', sortDir=${on ? reverseSortDir : 'asc'})}" th:classappend="${on} ? 'sorted'">[[#{label.orderId}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+				</th>
+				<th th:with="on=${sortField == 'customer.id'}">
+					<a th:href="@{/order/page(pageNum=${currentPage}, sortField='customer.id', sortDir=${on ? reverseSortDir : 'asc'})}" th:classappend="${on} ? 'sorted'">[[#{label.customerId}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+				</th>
+				<th class="col-title" th:with="on=${sortField == 'shipping.id'}">
+					<a th:href="@{/order/page(pageNum=${currentPage}, sortField='shipping.id', sortDir=${on ? reverseSortDir : 'asc'})}" th:classappend="${on} ? 'sorted'">[[#{label.shipping}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+				</th>
+				<th class="col-order-total" th:with="on=${sortField == 'grandTotal'}">
+					<a th:href="@{/order/page(pageNum=${currentPage}, sortField='grandTotal', sortDir=${on ? reverseSortDir : 'asc'})}" th:classappend="${on} ? 'sorted'">[[#{label.total}]]<span class="sort-arrow" th:if="${on}" th:text="${sortDir == 'asc'} ? '▲' : '▼'"></span></a>
+				</th>
+				<th class="col-order-status">[[#{order.status}]]</th>
+				<th class="col-order-actions">[[#{label.note}]]</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="order:${orderList}">
+				<td class="col-order-id" th:text="${order.orderId}"></td>
+				<td>
+					<span th:text="${order.customer?.customerId}"></span>
+					<span class="small text-body-secondary d-block" th:text="${order.customer?.name}"></span>
+				</td>
+				<td class="col-title text-truncate" th:text="${order.shipping?.address?.addressname}"></td>
+				<td class="col-order-total" th:text="${order.grandTotal == null ? '' : #numbers.formatInteger(order.grandTotal, 1, 'COMMA') + #messages.msg('common.won')}"></td>
+				<td class="col-order-status"><span th:replace="~{/module/orderParts :: statusBadge(${order.status})}"></span></td>
+				<td class="col-order-actions">
+					<a th:href="@{'/order/view/' + ${order.orderId}}" class="btn btn-sm btn-outline-secondary">[[#{common.view}]]</a>
+					<a th:href="@{'/order/edit/' + ${order.orderId}}" class="btn btn-sm btn-outline-primary">[[#{common.edit}]]</a>
+					<button type="submit" form="removeForm" th:formaction="@{'/order/delete/' + ${order.orderId}}" class="btn btn-sm btn-outline-danger"
+					        th:data-confirm="#{order.delete.confirm}" onclick="return confirm(this.dataset.confirm)">[[#{common.delete}]]</button>
+				</td>
+			</tr>
+			<tr th:if="${#lists.isEmpty(orderList)}">
+				<td colspan="6" class="text-center text-body-secondary py-5">[[#{order.empty}]]</td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+	<!-- 개별 삭제용 폼: 각 행의 삭제 버튼이 form/formaction 속성으로 이 폼을 사용해 POST 전송 -->
+	<form name="removeForm" id="removeForm" method="post">
+		<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+	</form>
+
+	<!-- 페이지 나누기: 정렬 조건 유지 -->
+	<nav th:if="${totalPages > 1}" class="mt-4">
+		<ul class="pagination justify-content-center mb-0">
+			<li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+				<a class="page-link" th:href="@{/order/page(pageNum=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir})}" aria-label="Previous">&lsaquo;</a>
+			</li>
+			<li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${i == currentPage} ? 'active'">
+				<a class="page-link" th:href="@{/order/page(pageNum=${i}, sortField=${sortField}, sortDir=${sortDir})}" th:text="${i}"></a>
+			</li>
+			<li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+				<a class="page-link" th:href="@{/order/page(pageNum=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir})}" aria-label="Next">&rsaquo;</a>
+			</li>
+		</ul>
+	</nav>
+
+	<th:block th:replace="~{/module/footer}"></th:block>
+</div>
+</body>
+</html>
